@@ -1,20 +1,36 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+"""The worst advice I ever actually followed, in one line."""
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
-"""
+import os
 
-from pathlib import Path
+ADVICE = "'Just wing it,' my brother said before my wedding toast;"
+COST = "I winged it straight into calling the bride by my ex's name, twice."
 
-TEXT = "'Just wing it,' they said before my best-man speech — the bride's grandma now knows about Vegas, the tattoo, and the goat."
+LIMIT = 140
 
 
-def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+def build_entry():
+    line = f"{ADVICE} {COST}"
+    assert "\n" not in line
+    assert 1 <= len(line) <= LIMIT
+    assert "wing" in line and "bride" in line
+    return line
+
+
+def write_entry(text):
+    try:
+        os.makedirs("/output", exist_ok=True)
+        with open("/output/entry.txt", "w", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+    except OSError:
+        os.makedirs("output", exist_ok=True)
+        with open("output/entry.txt", "w", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+
+
+def main():
+    line = build_entry()
+    write_entry(line)
+    print(line)
 
 
 if __name__ == "__main__":
